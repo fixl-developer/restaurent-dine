@@ -1,3 +1,4 @@
+import AppPromotions from './AppPromotions';
 import { useAuthStore } from "@/stores/auth.store";
 import { Can } from "@/components/auth/Can";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -30,6 +31,7 @@ import {
 import { SUPPORTED_CURRENCIES } from "@/lib/currencies";
 
 type SettingsSection =
+  | "app-promotions"
   | "profile"
   | "branding"
   | "gst"
@@ -40,6 +42,7 @@ type SettingsSection =
   | "currency";
 
 const NAV: { id: SettingsSection; label: string; icon: React.ElementType }[] = [
+  { id: "app-promotions", label: "Guest app promotions", icon: Palette },
   { id: "profile", label: "Restaurant Profile", icon: Store },
   { id: "branding", label: "Branding", icon: Palette },
   { id: "currency", label: "Currency", icon: DollarSign },
@@ -344,6 +347,8 @@ export default function AdminSettings() {
 
   function renderSection() {
     switch (active) {
+      case "app-promotions":
+        return <Can perm="landing:update"><AppPromotions /></Can>;
       case "profile":
         return (
           <div className="space-y-5">
@@ -1157,8 +1162,8 @@ export default function AdminSettings() {
 
       <div className="flex-1 min-w-0 overflow-y-auto">
         <div className="max-w-2xl mx-auto p-6 space-y-5">
-          <fieldset disabled={!canEdit} className="min-w-0 space-y-4">
-            {!canEdit && (
+          <fieldset disabled={active !== "app-promotions" && !canEdit} className="min-w-0 space-y-4">
+            {active !== "app-promotions" && !canEdit && (
               <p className="text-sm text-[#086874] bg-[#e5efed] p-3 rounded-xl">
                 View-only access. Ask your manager to change restaurant
                 settings.
@@ -1167,7 +1172,7 @@ export default function AdminSettings() {
             {renderSection()}
           </fieldset>
 
-          <div className="bg-white border border-gray-200 rounded-2xl px-5 py-4 flex items-center justify-between shadow-sm sticky bottom-0">
+          {active !== "app-promotions" && <div className="bg-white border border-gray-200 rounded-2xl px-5 py-4 flex items-center justify-between shadow-sm sticky bottom-0">
             <p className="text-xs text-gray-500">
               Review your changes, then save.
             </p>
@@ -1192,9 +1197,10 @@ export default function AdminSettings() {
                 )}
               </button>
             </Can>
-          </div>
+          </div>}
         </div>
       </div>
     </div>
   );
 }
+
